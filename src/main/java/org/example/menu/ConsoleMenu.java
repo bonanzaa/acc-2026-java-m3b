@@ -4,9 +4,7 @@ import org.example.config.AppConfig;
 import org.example.model.Order;
 import org.example.model.OrderItem;
 import org.example.model.PaymentResult;
-import org.example.payment.PaymentMethod;
-import org.example.payment.PaymentMethodFactory;
-import org.example.payment.PaymentProcessor;
+import org.example.payment.*;
 
 import java.util.Scanner;
 
@@ -48,7 +46,9 @@ public class ConsoleMenu {
     }
 
     private void addItem(){
-        // TODO: check if order exists
+        if(!checkOrderExistence(currentOrder,"Please create an order!")){
+            return;
+        }
 
         System.out.println("Item name:");
         String itemName = scanner.nextLine();
@@ -64,7 +64,9 @@ public class ConsoleMenu {
     }
 
     private void viewOrder(){
-        // TODO: check if order exists
+        if(!checkOrderExistence(currentOrder,"No order has been added!")){
+            return;
+        }
 
         System.out.println("Customer: " + currentOrder.getCustomerName());
         System.out.println("Status: " +  currentOrder.getStatus());
@@ -78,8 +80,9 @@ public class ConsoleMenu {
     }
 
     private void payOrder(){
-        // TODO: check if order exists
-
+        if(!checkOrderExistence(currentOrder,"No order has been added!")){
+            return;
+        }
         System.out.println("""
                 Select payment method:
                 1. Credit Card
@@ -110,13 +113,20 @@ public class ConsoleMenu {
     }
 
     private  PaymentMethod createPaypalPayment(){
-        // TODO
-        return null;
+        System.out.println("Please enter email:");
+        String email = scanner.nextLine();
+
+        return PaymentMethodFactory.createPayPalPayment(email);
     }
 
     private PaymentMethod createGiftCardPayment(){
-        // TODO
-        return null;
+        System.out.println("Please enter code:");
+        String code = scanner.nextLine();
+
+        System.out.println("Gift card balance:");
+        double balance = Double.parseDouble(scanner.nextLine());
+
+        return PaymentMethodFactory.createGiftCardPayment(code, balance);
     }
 
     private void printMenu(){
@@ -127,5 +137,13 @@ public class ConsoleMenu {
                 4. Pay order
                 0. Exit
                 """);
+    }
+
+    public boolean checkOrderExistence(Order currentOrder, String message){
+        if(currentOrder == null){
+            System.out.println(message);
+            return false;
+        }
+        return true;
     }
 }

@@ -16,18 +16,29 @@ public class Order {
     }
 
     public void addItem(OrderItem item){
-        // TODO: prevent adding items if order is already paid
-        items.add(item);
+        if (OrderStatus.PAID.equals(status)){
+            System.out.println("Order already paid.");
+        }
+        else {
+            items.add(item);
+        }
     }
 
     public double calculateTotal(){
-        // TODO: calculate total from all order items (including discounts)
-        return 0;
+        double total = 0;
+        for (OrderItem item : items){
+            total += item.calculateTotal();
+        }
+        return discount.apply(total);
     }
 
     public void markAsPaid(){
-        // TODO: validate order is not empty
-        this.status = OrderStatus.PAID;
+        if (items.isEmpty()){
+            System.out.println("Order has no items.");
+        }
+        else {
+            this.status = OrderStatus.PAID;
+        }
     }
 
     public void applyDiscount(Discount discount){
@@ -62,8 +73,12 @@ public class Order {
             return this;
         }
         public Order build(){
-            // TODO: validate customerName
-            return new Order(this);
+            if (customerName == null || customerName.isBlank()){
+                throw new IllegalArgumentException("Invalid customer name.");
+            }
+            else {
+                return new Order(this);
+            }
         }
     }
 }
